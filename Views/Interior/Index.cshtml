@@ -1,0 +1,109 @@
+@{
+	ViewBag.Title = ViewBag.Loc["Interior"];
+	var paintings = ViewBag.Paintings as List<ArtGallery.Models.Painting>;
+	var selected = ViewBag.SelectedPainting as ArtGallery.Models.Painting;
+	var currentCulture = ViewBag.Culture?.ToString() ?? "de";
+}
+
+<section class="page-header">
+	<div class="container">
+		<h1 class="page-title">@ViewBag.Loc["InteriorTitle"]</h1>
+		<p class="page-subtitle">@ViewBag.Loc["InteriorSubtitle"]</p>
+	</div>
+</section>
+
+<section class="section">
+	<div class="container">
+		<div class="interior-tool">
+			<div class="interior-controls">
+				<div class="control-group">
+					<label class="control-label">@ViewBag.Loc["ChoosePainting"]</label>
+					<div class="painting-picker" id="painting-picker">
+						@foreach (var painting in paintings)
+						{
+							<button type="button"
+									class="painting-thumb @(selected != null && selected.Id == painting.Id ? "active" : "")"
+									data-painting-id="@painting.Id"
+									data-painting-src="@painting.ImageUrl"
+									data-painting-title="@painting.GetTitle(currentCulture)"
+									title="@painting.GetTitle(currentCulture)">
+								<img src="@painting.ImageUrl" alt="@painting.GetTitle(currentCulture)"
+									 onerror="this.src='/images/placeholder.jpg'" />
+							</button>
+						}
+					</div>
+				</div>
+
+				<div class="control-group">
+					<label class="control-label">@ViewBag.Loc["ChooseRoom"]</label>
+					<div class="room-picker" id="room-picker">
+						<button type="button" class="room-btn active" data-room="living" style="background-image: url('/images/interior/living.svg');">
+							<span>@ViewBag.Loc["RoomLiving"]</span>
+						</button>
+						<button type="button" class="room-btn" data-room="bedroom" style="background-image: url('/images/interior/bedroom.svg');">
+							<span>@ViewBag.Loc["RoomBedroom"]</span>
+						</button>
+						<button type="button" class="room-btn" data-room="office" style="background-image: url('/images/interior/office.svg');">
+							<span>@ViewBag.Loc["RoomOffice"]</span>
+						</button>
+						<button type="button" class="room-btn" data-room="kitchen" style="background-image: url('/images/interior/kitchen.svg');">
+							<span>@ViewBag.Loc["RoomKitchen"]</span>
+						</button>
+						<button type="button" class="room-btn" data-room="hallway" style="background-image: url('/images/interior/hallway.svg');">
+							<span>@ViewBag.Loc["RoomHallway"]</span>
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="interior-preview">
+				<div class="preview-stage" id="preview-stage">
+					<div class="preview-room" id="preview-room">
+						<img id="preview-room-img" src="/images/interior/living.svg" alt="Interior" />
+					</div>
+					<img id="preview-painting"
+						 class="preview-painting"
+						 src="@(selected != null ? selected.ImageUrl : "/images/placeholder.jpg")"
+						 alt="@(selected != null ? selected.GetTitle(currentCulture) : "")"
+						 onerror="this.src='/images/placeholder.jpg'" />
+					<div class="painting-frame"></div>
+					<p class="preview-hint">@ViewBag.Loc["Preview"]</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	(function () {
+		const picker = document.getElementById('painting-picker');
+		const roomPicker = document.getElementById('room-picker');
+		const previewImg = document.getElementById('preview-painting');
+		const previewRoomImg = document.getElementById('preview-room-img');
+		const roomButtons = roomPicker.querySelectorAll('.room-btn');
+
+		picker.addEventListener('click', function (e) {
+			const btn = e.target.closest('.painting-thumb');
+			if (!btn) return;
+			picker.querySelectorAll('.painting-thumb').forEach(b => b.classList.remove('active'));
+			btn.classList.add('active');
+			const src = btn.getAttribute('data-painting-src');
+			const title = btn.getAttribute('data-painting-title');
+			previewImg.src = src;
+			previewImg.alt = title;
+		});
+
+		roomPicker.addEventListener('click', function (e) {
+			const btn = e.target.closest('.room-btn');
+			if (!btn) return;
+			roomButtons.forEach(b => b.classList.remove('active'));
+			btn.classList.add('active');
+			const room = btn.getAttribute('data-room');
+			previewRoomImg.src = '/images/interior/' + room + '.svg';
+		});
+
+		previewRoomImg.addEventListener('error', function () {
+			this.src = '/images/placeholder.jpg';
+		});
+	})();
+</script>
