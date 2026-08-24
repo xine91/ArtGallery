@@ -4,14 +4,19 @@
     var selected = ViewBag.SelectedPainting as ArtGallery.Models.Painting;
     var currentCulture = (ViewBag.Culture?.ToString() ?? "de").ToLowerInvariant();
 
-    // Wall areas for each room: x, y, width, height (in % of photo).
-    // Painting will fit the WIDTH and keep aspect ratio.
-    var walls = new Dictionary<string, double[]>
+    // ------------------------------------------------------------------
+    //  Dictionary with custom coordinates for each interior room.
+    //  Values are percentages (left, top) relative to the preview‑stage.
+    //  You can also add "width", "height" or "rotate" if needed.
+    // ----------------------------------------------------------   --------
+    // Dictionary where each entry is an array: [left, top] (percentages).
+    var paintingPositions = new Dictionary<string, string[]>
     {
-        ["living"]   = new[] { 8.0,  16.0, 44.0, 50.0 },
-        ["bedroom"]  = new[] { 28.0, 20.0, 44.0, 50.0 },
-        ["bathroom"] = new[] { 8.0,  16.0, 38.0, 46.0 },
-        ["office"]   = new[] { 28.0, 16.0, 44.0, 50.0 }
+        // Example positions – adjust as you wish
+        ["living"]   = new[] { "36%", "15%" },   // Гостиная
+        ["bedroom"]  = new[] { "36%", "15%" },   // Спальня
+        ["bathroom"] = new[] { "44%", "15%"  },   // Ванная
+        ["office"]   = new[] { "42%", "15%" }    // Кабинет
     };
 }
 
@@ -47,16 +52,16 @@
                 <div class="control-group">
                     <label class="control-label">@ViewBag.Loc["ChooseRoom"]</label>
                     <div class="room-picker" id="room-picker">
-                        <button type="button" class="room-btn active" data-room="living" style="background-image: url('/interiors/living.svg');">
+                        <button type="button" class="room-btn active" data-room="living" style="background-image: url('/interiors/living.png');">
                             <span>@ViewBag.Loc["RoomLiving"]</span>
                         </button>
-                        <button type="button" class="room-btn" data-room="bedroom" style="background-image: url('/interiors/bedroom.svg');">
+                        <button type="button" class="room-btn" data-room="bedroom" style="background-image: url('/interiors/bedroom.png');">
                             <span>@ViewBag.Loc["RoomBedroom"]</span>
                         </button>
-                        <button type="button" class="room-btn" data-room="bathroom" style="background-image: url('/interiors/bathroom.svg');">
+                        <button type="button" class="room-btn" data-room="bathroom" style="background-image: url('/interiors/bathroom.png');">
                             <span>@ViewBag.Loc["RoomBathroom"]</span>
                         </button>
-                        <button type="button" class="room-btn" data-room="office" style="background-image: url('/interiors/office.svg');">
+                        <button type="button" class="room-btn" data-room="office" style="background-image: url('/interiors/office.png');">
                             <span>@ViewBag.Loc["RoomOffice"]</span>
                         </button>
                     </div>
@@ -66,15 +71,13 @@
             <div class="interior-preview">
                 <div class="preview-stage" id="preview-stage">
                     <div class="preview-room" id="preview-room">
-                        <img id="preview-room-img" src="/interiors/living.svg" alt="Interior" />
+                        <img id="preview-room-img" src="/interiors/living.png" alt="Interior" />
                     </div>
                     <img id="preview-painting"
                          class="preview-painting"
                          src="@(selected != null ? selected.ImageUrl : "/images/placeholder.jpg")"
                          alt="@(selected != null ? selected.GetTitle(currentCulture) : "")"
-                         onerror="this.src='/images/placeholder.jpg'"
-                         data-wall="living"
-                         data-aspect="1" />
+                         onerror="this.src='/images/placeholder.jpg'" />
                     <p class="preview-hint">@ViewBag.Loc["Preview"]</p>
                 </div>
             </div>
@@ -90,44 +93,15 @@
         const previewRoomImg = document.getElementById('preview-room-img');
         const roomButtons = roomPicker.querySelectorAll('.room-btn');
 
-        const walls = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(walls));
+        // Export the C# dictionary to JavaScript as an object where the value is an array [left, top]
+        const positions = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(paintingPositions));
 
-        function fitPainting() {
-            const room = previewImg.getAttribute('data-wall') || 'living';
-            const wall = walls[room];
-            if (!wall) return;
-            const aspect = parseFloat(previewImg.getAttribute('data-aspect')) || 1;
-            const wallW = wall[2];
-            let widthPct = wallW;
-            let heightPct = widthPct / aspect;
-            const wallH = wall[3];
-            if (heightPct > wallH) {
-                heightPct = wallH;
-                widthPct = heightPct * aspect;
-            }
-            previewImg.style.width = widthPct + '%';
-            previewImg.style.height = 'auto';
-            previewImg.style.maxHeight = wallH + '%';
-            previewImg.style.left = (wall[0] + (wall[2] - widthPct) / 2) + '%';
-            previewImg.style.top = (wall[1] + (wall[3] - heightPct) / 2) + '%';
+        // Apply initial coordinates for the default room (living) when the page loads
+        const defaultRoom = 'living';
+        if (positions[defaultRoom]) {
+            previewImg.style.left = positions[defaultRoom][0];
+            previewImg.style.top  = positions[defaultRoom][1];
             previewImg.style.transform = 'none';
-        }
-
-        function loadPainting(src, title) {
-            const tmp = new Image();
-            tmp.onload = function () {
-                const aspect = tmp.naturalWidth / tmp.naturalHeight;
-                previewImg.src = src;
-                previewImg.alt = title;
-                previewImg.setAttribute('data-aspect', aspect.toFixed(4));
-                fitPainting();
-            };
-            tmp.onerror = function () {
-                previewImg.src = '/images/placeholder.jpg';
-                previewImg.setAttribute('data-aspect', '1');
-                fitPainting();
-            };
-            tmp.src = src;
         }
 
         picker.addEventListener('click', function (e) {
@@ -135,7 +109,8 @@
             if (!btn) return;
             picker.querySelectorAll('.painting-thumb').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            loadPainting(btn.getAttribute('data-painting-src'), btn.getAttribute('data-painting-title'));
+            previewImg.src = btn.getAttribute('data-painting-src');
+            previewImg.alt = btn.getAttribute('data-painting-title');
         });
 
         roomPicker.addEventListener('click', function (e) {
@@ -144,25 +119,27 @@
             roomButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             const room = btn.getAttribute('data-room');
-            previewRoomImg.src = '/interiors/' + room + '.svg';
-            previewImg.setAttribute('data-wall', room);
-            fitPainting();
-        });
+            previewRoomImg.src = '/interiors/' + room + '.png';
 
-        window.addEventListener('resize', fitPainting);
+            // ----- Apply custom coordinates for the selected room -----
+            const pos = positions[room];
+            if (pos) {
+                // pos is an array like ["30%","55%"] – left and top
+                previewImg.style.left = pos[0];
+                previewImg.style.top  = pos[1];
+                // Keep the center‑offset transform (if you want the image to be centered
+                // around the given point you can keep translate(-50%,-50%)).
+                // When we set explicit left/top we do not need the centering translate.
+                previewImg.style.transform = 'none';
+            }
+        });
 
         previewRoomImg.addEventListener('error', function () {
-            this.src = '/interiors/living.svg';
+            this.src = '/interiors/living.png';
         });
 
-        if (previewImg.complete && previewImg.naturalWidth) {
-            previewImg.setAttribute('data-aspect', (previewImg.naturalWidth / previewImg.naturalHeight).toFixed(4));
-        } else {
-            previewImg.addEventListener('load', function () {
-                previewImg.setAttribute('data-aspect', (previewImg.naturalWidth / previewImg.naturalHeight).toFixed(4));
-                fitPainting();
-            });
-        }
-        fitPainting();
+        previewImg.addEventListener('error', function () {
+            this.src = '/images/placeholder.jpg';
+        });
     })();
 </script>
