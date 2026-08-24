@@ -1116,3 +1116,197 @@ textarea.form-control {
         padding: 25px;
     }
 }
+
+/* ===== Interior Page ===== */
+.page-subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-size: 1.05rem;
+}
+
+.interior-tool {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 40px;
+    align-items: start;
+}
+
+.interior-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.control-group {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+}
+
+.control-label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 15px;
+    font-size: 1rem;
+}
+
+.painting-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 10px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.painting-thumb {
+    background: none;
+    border: 2px solid transparent;
+    border-radius: var(--border-radius-small);
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    aspect-ratio: 1/1;
+    transition: border-color var(--transition), transform var(--transition);
+}
+
+.painting-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.painting-thumb:hover {
+    transform: translateY(-2px);
+    border-color: var(--secondary-color);
+}
+
+.painting-thumb.active {
+    border-color: var(--primary-color);
+}
+
+.room-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.room-btn {
+    position: relative;
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius-small);
+    padding: 0;
+    cursor: pointer;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-color: var(--bg-color);
+    transition: border-color var(--transition), transform var(--transition);
+}
+
+.room-btn span {
+    position: absolute;
+    inset: auto 0 0 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+    color: #fff;
+    padding: 8px 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.room-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--secondary-color);
+}
+
+.room-btn.active {
+    border-color: var(--primary-color);
+}
+
+.interior-preview {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    position: sticky;
+    top: 90px;
+}
+
+.preview-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/10;
+    border-radius: var(--border-radius-small);
+    overflow: hidden;
+    background-color: var(--bg-color);
+}
+
+.preview-room {
+    position: absolute;
+    inset: 0;
+}
+
+.preview-room img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.preview-painting {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 44%;
+    height: auto;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    border: 8px solid #ffffff;
+    background: #ffffff;
+    object-fit: contain;
+    transition: width 0.3s ease, height 0.3s ease, left 0.3s ease, top 0.3s ease;
+}
+
+[data-theme="dark"] .preview-painting {
+    border-color: #1a1a1a;
+    background: #1a1a1a;
+}
+
+.painting-frame {
+    position: absolute;
+    top: 17%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30%;
+    height: 57%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+.preview-hint {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+@media (max-width: 992px) {
+    .interior-tool {
+        grid-template-columns: 1fr;
+    }
+
+    .interior-preview {
+        position: static;
+    }
+}

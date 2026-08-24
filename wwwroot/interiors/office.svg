@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+	<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+	  <stop offset="0%" stop-color="#3c3c48"/>
+	  <stop offset="100%" stop-color="#252531"/>
+	</linearGradient>
+	<pattern id="floorPattern" patternUnits="userSpaceOnUse" width="120" height="40">
+	  <rect width="120" height="40" fill="#4a3a26"/>
+	  <line x1="0" y1="40" x2="120" y2="40" stroke="#2c2218" stroke-width="1"/>
+	  <line x1="60" y1="0" x2="60" y2="40" stroke="#2c2218" stroke-width="1"/>
+	</pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect y="700" width="1600" height="300" fill="url(#floorPattern)"/>
+  <rect x="450" y="160" width="700" height="500" fill="rgba(255,255,255,0.06)" stroke="#7a7a8a" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="800" y="430" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="28" fill="#aaa" font-weight="600">PAINTING AREA · OFFICE</text>
+  <rect x="120" y="600" width="280" height="120" rx="12" fill="#1c1c25"/>
+  <rect x="140" y="580" width="240" height="40" rx="6" fill="#0e0e15"/>
+  <rect x="1300" y="380" width="60" height="220" fill="#5d4a32"/>
+  <circle cx="1330" cy="370" r="22" fill="#f6e1b0"/>
+</svg>

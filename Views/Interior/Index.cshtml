@@ -1,0 +1,168 @@
+@{
+    ViewBag.Title = ViewBag.Loc["Interior"];
+    var paintings = ViewBag.Paintings as List<ArtGallery.Models.Painting> ?? new List<ArtGallery.Models.Painting>();
+    var selected = ViewBag.SelectedPainting as ArtGallery.Models.Painting;
+    var currentCulture = (ViewBag.Culture?.ToString() ?? "de").ToLowerInvariant();
+
+    // Wall areas for each room: x, y, width, height (in % of photo).
+    // Painting will fit the WIDTH and keep aspect ratio.
+    var walls = new Dictionary<string, double[]>
+    {
+        ["living"]   = new[] { 8.0,  16.0, 44.0, 50.0 },
+        ["bedroom"]  = new[] { 28.0, 20.0, 44.0, 50.0 },
+        ["bathroom"] = new[] { 8.0,  16.0, 38.0, 46.0 },
+        ["office"]   = new[] { 28.0, 16.0, 44.0, 50.0 }
+    };
+}
+
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">@ViewBag.Loc["InteriorTitle"]</h1>
+        <p class="page-subtitle">@ViewBag.Loc["InteriorSubtitle"]</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="interior-tool">
+            <div class="interior-controls">
+                <div class="control-group">
+                    <label class="control-label">@ViewBag.Loc["ChoosePainting"]</label>
+                    <div class="painting-picker" id="painting-picker">
+                        @foreach (var painting in paintings)
+                        {
+                            <button type="button"
+                                    class="painting-thumb @(selected != null && selected.Id == painting.Id ? "active" : "")"
+                                    data-painting-id="@painting.Id"
+                                    data-painting-src="@painting.ImageUrl"
+                                    data-painting-title="@painting.GetTitle(currentCulture)"
+                                    title="@painting.GetTitle(currentCulture)">
+                                <img src="@painting.ImageUrl" alt="@painting.GetTitle(currentCulture)"
+                                     onerror="this.src='/images/placeholder.jpg'" />
+                            </button>
+                        }
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">@ViewBag.Loc["ChooseRoom"]</label>
+                    <div class="room-picker" id="room-picker">
+                        <button type="button" class="room-btn active" data-room="living" style="background-image: url('/interiors/living.svg');">
+                            <span>@ViewBag.Loc["RoomLiving"]</span>
+                        </button>
+                        <button type="button" class="room-btn" data-room="bedroom" style="background-image: url('/interiors/bedroom.svg');">
+                            <span>@ViewBag.Loc["RoomBedroom"]</span>
+                        </button>
+                        <button type="button" class="room-btn" data-room="bathroom" style="background-image: url('/interiors/bathroom.svg');">
+                            <span>@ViewBag.Loc["RoomBathroom"]</span>
+                        </button>
+                        <button type="button" class="room-btn" data-room="office" style="background-image: url('/interiors/office.svg');">
+                            <span>@ViewBag.Loc["RoomOffice"]</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="interior-preview">
+                <div class="preview-stage" id="preview-stage">
+                    <div class="preview-room" id="preview-room">
+                        <img id="preview-room-img" src="/interiors/living.svg" alt="Interior" />
+                    </div>
+                    <img id="preview-painting"
+                         class="preview-painting"
+                         src="@(selected != null ? selected.ImageUrl : "/images/placeholder.jpg")"
+                         alt="@(selected != null ? selected.GetTitle(currentCulture) : "")"
+                         onerror="this.src='/images/placeholder.jpg'"
+                         data-wall="living"
+                         data-aspect="1" />
+                    <p class="preview-hint">@ViewBag.Loc["Preview"]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    (function () {
+        const picker = document.getElementById('painting-picker');
+        const roomPicker = document.getElementById('room-picker');
+        const previewImg = document.getElementById('preview-painting');
+        const previewRoomImg = document.getElementById('preview-room-img');
+        const roomButtons = roomPicker.querySelectorAll('.room-btn');
+
+        const walls = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(walls));
+
+        function fitPainting() {
+            const room = previewImg.getAttribute('data-wall') || 'living';
+            const wall = walls[room];
+            if (!wall) return;
+            const aspect = parseFloat(previewImg.getAttribute('data-aspect')) || 1;
+            const wallW = wall[2];
+            let widthPct = wallW;
+            let heightPct = widthPct / aspect;
+            const wallH = wall[3];
+            if (heightPct > wallH) {
+                heightPct = wallH;
+                widthPct = heightPct * aspect;
+            }
+            previewImg.style.width = widthPct + '%';
+            previewImg.style.height = 'auto';
+            previewImg.style.maxHeight = wallH + '%';
+            previewImg.style.left = (wall[0] + (wall[2] - widthPct) / 2) + '%';
+            previewImg.style.top = (wall[1] + (wall[3] - heightPct) / 2) + '%';
+            previewImg.style.transform = 'none';
+        }
+
+        function loadPainting(src, title) {
+            const tmp = new Image();
+            tmp.onload = function () {
+                const aspect = tmp.naturalWidth / tmp.naturalHeight;
+                previewImg.src = src;
+                previewImg.alt = title;
+                previewImg.setAttribute('data-aspect', aspect.toFixed(4));
+                fitPainting();
+            };
+            tmp.onerror = function () {
+                previewImg.src = '/images/placeholder.jpg';
+                previewImg.setAttribute('data-aspect', '1');
+                fitPainting();
+            };
+            tmp.src = src;
+        }
+
+        picker.addEventListener('click', function (e) {
+            const btn = e.target.closest('.painting-thumb');
+            if (!btn) return;
+            picker.querySelectorAll('.painting-thumb').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadPainting(btn.getAttribute('data-painting-src'), btn.getAttribute('data-painting-title'));
+        });
+
+        roomPicker.addEventListener('click', function (e) {
+            const btn = e.target.closest('.room-btn');
+            if (!btn) return;
+            roomButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const room = btn.getAttribute('data-room');
+            previewRoomImg.src = '/interiors/' + room + '.svg';
+            previewImg.setAttribute('data-wall', room);
+            fitPainting();
+        });
+
+        window.addEventListener('resize', fitPainting);
+
+        previewRoomImg.addEventListener('error', function () {
+            this.src = '/interiors/living.svg';
+        });
+
+        if (previewImg.complete && previewImg.naturalWidth) {
+            previewImg.setAttribute('data-aspect', (previewImg.naturalWidth / previewImg.naturalHeight).toFixed(4));
+        } else {
+            previewImg.addEventListener('load', function () {
+                previewImg.setAttribute('data-aspect', (previewImg.naturalWidth / previewImg.naturalHeight).toFixed(4));
+                fitPainting();
+            });
+        }
+        fitPainting();
+    })();
+</script>

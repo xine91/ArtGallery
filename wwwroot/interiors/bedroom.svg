@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+	<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+	  <stop offset="0%" stop-color="#dee6f0"/>
+	  <stop offset="100%" stop-color="#b9c7d8"/>
+	</linearGradient>
+	<pattern id="floorPattern" patternUnits="userSpaceOnUse" width="120" height="40">
+	  <rect width="120" height="40" fill="#7a6049"/>
+	  <line x1="0" y1="40" x2="120" y2="40" stroke="#503c2b" stroke-width="1"/>
+	  <line x1="60" y1="0" x2="60" y2="40" stroke="#503c2b" stroke-width="1"/>
+	</pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect y="700" width="1600" height="300" fill="url(#floorPattern)"/>
+  <rect x="450" y="200" width="700" height="500" fill="rgba(255,255,255,0.4)" stroke="#7a8ca0" stroke-width="3" stroke-dasharray="12 8"/>
+  <text x="800" y="470" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="28" fill="#5e6e80" font-weight="600">PAINTING AREA · BEDROOM</text>
+  <rect x="200" y="540" width="600" height="160" rx="20" fill="#e8d3b3"/>
+  <rect x="240" y="490" width="120" height="80" rx="14" fill="#fff"/>
+  <rect x="640" y="490" width="120" height="80" rx="14" fill="#fff"/>
+</svg>
