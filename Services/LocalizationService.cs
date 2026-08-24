@@ -6,7 +6,7 @@ namespace ArtGallery.Services
         {
             ["ru"] = new Dictionary<string, string>
             {
-                ["SiteName"] = "Бурса Арт",
+                ["SiteName"] = "Галерея Искусств",
                 ["Home"] = "Главная",
                 ["Portfolio"] = "Портфолио",
                 ["Shop"] = "Магазин",
@@ -76,7 +76,7 @@ namespace ArtGallery.Services
             },
             ["en"] = new Dictionary<string, string>
             {
-                ["SiteName"] = "Bursa Art",
+                ["SiteName"] = "Art Gallery",
                 ["Home"] = "Home",
                 ["Portfolio"] = "Portfolio",
                 ["Shop"] = "Shop",
@@ -146,7 +146,7 @@ namespace ArtGallery.Services
             },
             ["uk"] = new Dictionary<string, string>
             {
-                ["SiteName"] = "Бурса Арт",
+                ["SiteName"] = "Галерея Мистецтв",
                 ["Home"] = "Головна",
                 ["Portfolio"] = "Портфоліо",
                 ["Shop"] = "Магазин",
@@ -216,7 +216,7 @@ namespace ArtGallery.Services
             },
             ["de"] = new Dictionary<string, string>
             {
-                ["SiteName"] = "Bursa Art",
+                ["SiteName"] = "Kunstgalerie",
                 ["Home"] = "Startseite",
                 ["Portfolio"] = "Portfolio",
                 ["Shop"] = "Shop",
@@ -309,3 +309,4 @@ namespace ArtGallery.Services
         }
     }
 }
+

@@ -4,19 +4,14 @@
     var selected = ViewBag.SelectedPainting as ArtGallery.Models.Painting;
     var currentCulture = (ViewBag.Culture?.ToString() ?? "de").ToLowerInvariant();
 
-    // ------------------------------------------------------------------
-    //  Dictionary with custom coordinates for each interior room.
-    //  Values are percentages (left, top) relative to the preview‑stage.
-    //  You can also add "width", "height" or "rotate" if needed.
-    // ----------------------------------------------------------   --------
-    // Dictionary where each entry is an array: [left, top] (percentages).
     var paintingPositions = new Dictionary<string, string[]>
     {
-        // Example positions – adjust as you wish
-        ["living"]   = new[] { "36%", "15%" },   // Гостиная
-        ["bedroom"]  = new[] { "36%", "15%" },   // Спальня
-        ["bathroom"] = new[] { "44%", "15%"  },   // Ванная
-        ["office"]   = new[] { "42%", "15%" }    // Кабинет
+        ["living"] = new[] { "36%", "15%" },
+        ["bedroom"] = new[] { "36%", "15%" },
+        ["bathroom"] = new[] { "44%", "15%" },
+        ["office"] = new[] { "42%", "15%" },
+        ["kitchen"] = new[] { "42%", "18%" },
+        ["hallway"] = new[] { "40%", "18%" }
     };
 }
 
@@ -64,6 +59,12 @@
                         <button type="button" class="room-btn" data-room="office" style="background-image: url('/interiors/office.png');">
                             <span>@ViewBag.Loc["RoomOffice"]</span>
                         </button>
+                        <button type="button" class="room-btn" data-room="kitchen" style="background-image: url('/images/interior/kitchen.svg');">
+                            <span>@ViewBag.Loc["RoomKitchen"]</span>
+                        </button>
+                        <button type="button" class="room-btn" data-room="hallway" style="background-image: url('/images/interior/hallway.svg');">
+                            <span>@ViewBag.Loc["RoomHallway"]</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -78,6 +79,7 @@
                          src="@(selected != null ? selected.ImageUrl : "/images/placeholder.jpg")"
                          alt="@(selected != null ? selected.GetTitle(currentCulture) : "")"
                          onerror="this.src='/images/placeholder.jpg'" />
+                    <div class="painting-frame"></div>
                     <p class="preview-hint">@ViewBag.Loc["Preview"]</p>
                 </div>
             </div>
@@ -93,14 +95,16 @@
         const previewRoomImg = document.getElementById('preview-room-img');
         const roomButtons = roomPicker.querySelectorAll('.room-btn');
 
-        // Export the C# dictionary to JavaScript as an object where the value is an array [left, top]
         const positions = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(paintingPositions));
 
-        // Apply initial coordinates for the default room (living) when the page loads
+        const resolveRoomAsset = function (room) {
+            return '/interiors/' + room + '.png';
+        };
+
         const defaultRoom = 'living';
         if (positions[defaultRoom]) {
             previewImg.style.left = positions[defaultRoom][0];
-            previewImg.style.top  = positions[defaultRoom][1];
+            previewImg.style.top = positions[defaultRoom][1];
             previewImg.style.transform = 'none';
         }
 
@@ -119,23 +123,26 @@
             roomButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             const room = btn.getAttribute('data-room');
-            previewRoomImg.src = '/interiors/' + room + '.png';
 
-            // ----- Apply custom coordinates for the selected room -----
+            const primary = resolveRoomAsset(room);
+            previewRoomImg.src = primary;
+            previewRoomImg.dataset.fallback = '/images/interior/' + room + '.svg';
+
             const pos = positions[room];
             if (pos) {
-                // pos is an array like ["30%","55%"] – left and top
                 previewImg.style.left = pos[0];
-                previewImg.style.top  = pos[1];
-                // Keep the center‑offset transform (if you want the image to be centered
-                // around the given point you can keep translate(-50%,-50%)).
-                // When we set explicit left/top we do not need the centering translate.
+                previewImg.style.top = pos[1];
                 previewImg.style.transform = 'none';
             }
         });
 
         previewRoomImg.addEventListener('error', function () {
-            this.src = '/interiors/living.png';
+            const fallback = this.dataset.fallback;
+            if (fallback && this.src !== new URL(fallback, window.location.origin).href) {
+                this.src = fallback;
+                return;
+            }
+            this.src = '/images/placeholder.jpg';
         });
 
         previewImg.addEventListener('error', function () {
@@ -143,3 +150,4 @@
         });
     })();
 </script>
+
