@@ -31,7 +31,7 @@
                 </div>
 
                 <div class="painting-details-price">
-                    <span class="price-amount">@Model.Price.ToString("N0") @ViewBag.Loc["Currency"]</span>
+                    @* <span class="price-amount">@Model.Price.ToString("N0") @ViewBag.Loc["Currency"]</span> *@
                     @if (Model.IsAvailable)
                     {
                         <span class="availability available">@ViewBag.Loc["Available"]</span>

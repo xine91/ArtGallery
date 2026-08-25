@@ -67,6 +67,32 @@
                         </button>
                     </div>
                 </div>
+
+                <div class="control-group">
+                    <label class="control-label">@ViewBag.Loc["ChooseFrame"]</label>
+                    <div class="frame-picker" id="frame-picker">
+                        <button type="button" class="frame-thumb active" data-frame="1" style="background-image: url('/images/frames/frame1.png');" title="Frame 1"></button>
+                        <button type="button" class="frame-thumb" data-frame="2" style="background-image: url('/images/frames/frame2.png');" title="Frame 2"></button>
+                        <button type="button" class="frame-thumb" data-frame="3" style="background-image: url('/images/frames/frame3.png');" title="Frame 3"></button>
+                        <button type="button" class="frame-thumb" data-frame="4" style="background-image: url('/images/frames/frame4.png');" title="Frame 4"></button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label">@ViewBag.Loc["PaintingPosition"]</label>
+                    <div class="position-controls">
+                        <div class="position-row">
+                            <span class="position-label">X</span>
+                            <input type="range" id="pos-x" class="position-slider" min="0" max="100" step="0.5" value="36" />
+                            <span class="position-value" id="pos-x-value">36%</span>
+                        </div>
+                        <div class="position-row">
+                            <span class="position-label">Y</span>
+                            <input type="range" id="pos-y" class="position-slider" min="0" max="100" step="0.5" value="15" />
+                            <span class="position-value" id="pos-y-value">15%</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="interior-preview">
@@ -91,9 +117,16 @@
     (function () {
         const picker = document.getElementById('painting-picker');
         const roomPicker = document.getElementById('room-picker');
+        const framePicker = document.getElementById('frame-picker');
         const previewImg = document.getElementById('preview-painting');
         const previewRoomImg = document.getElementById('preview-room-img');
+        const previewStage = document.getElementById('preview-stage');
+        const frameEl = document.querySelector('.painting-frame');
         const roomButtons = roomPicker.querySelectorAll('.room-btn');
+        const posXSlider = document.getElementById('pos-x');
+        const posYSlider = document.getElementById('pos-y');
+        const posXValue = document.getElementById('pos-x-value');
+        const posYValue = document.getElementById('pos-y-value');
 
         const positions = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(paintingPositions));
 
@@ -101,11 +134,47 @@
             return '/interiors/' + room + '.png';
         };
 
+        const updateFrame = function () {
+            if (!frameEl || !previewImg) return;
+            const rect = previewImg.getBoundingClientRect();
+            const stageRect = previewStage.getBoundingClientRect();
+            const left = rect.left - stageRect.left;
+            const top = rect.top - stageRect.top;
+            frameEl.style.left = left + 'px';
+            frameEl.style.top = top + 'px';
+            frameEl.style.width = rect.width + 'px';
+            frameEl.style.height = rect.height + 'px';
+        };
+
+        const applyPaintingPosition = function (xPercent, yPercent) {
+            previewImg.style.left = xPercent + '%';
+            previewImg.style.top = yPercent + '%';
+            previewImg.style.transform = 'none';
+            if (posXSlider) posXSlider.value = xPercent;
+            if (posYSlider) posYSlider.value = yPercent;
+            if (posXValue) posXValue.textContent = xPercent + '%';
+            if (posYValue) posYValue.textContent = yPercent + '%';
+            requestAnimationFrame(updateFrame);
+        };
+
         const defaultRoom = 'living';
         if (positions[defaultRoom]) {
-            previewImg.style.left = positions[defaultRoom][0];
-            previewImg.style.top = positions[defaultRoom][1];
-            previewImg.style.transform = 'none';
+            const x = parseFloat(positions[defaultRoom][0]);
+            const y = parseFloat(positions[defaultRoom][1]);
+            applyPaintingPosition(x, y);
+        }
+
+        if (posXSlider) {
+            posXSlider.addEventListener('input', function () {
+                const y = parseFloat(posYSlider.value);
+                applyPaintingPosition(parseFloat(posXSlider.value), y);
+            });
+        }
+        if (posYSlider) {
+            posYSlider.addEventListener('input', function () {
+                const x = parseFloat(posXSlider.value);
+                applyPaintingPosition(x, parseFloat(posYSlider.value));
+            });
         }
 
         picker.addEventListener('click', function (e) {
@@ -130,11 +199,35 @@
 
             const pos = positions[room];
             if (pos) {
-                previewImg.style.left = pos[0];
-                previewImg.style.top = pos[1];
-                previewImg.style.transform = 'none';
+                applyPaintingPosition(parseFloat(pos[0]), parseFloat(pos[1]));
             }
         });
+
+        if (framePicker && frameEl) {
+            framePicker.addEventListener('click', function (e) {
+                const btn = e.target.closest('.frame-thumb');
+                if (!btn) return;
+                framePicker.querySelectorAll('.frame-thumb').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                ['frame-style-1', 'frame-style-2', 'frame-style-3', 'frame-style-4'].forEach(c => frameEl.classList.remove(c));
+                const frameKey = btn.getAttribute('data-frame');
+                frameEl.classList.add('frame-style-' + frameKey);
+                // hide frame if no actual selection desired (none)
+                frameEl.style.display = '';
+                requestAnimationFrame(updateFrame);
+            });
+        }
+
+        if (previewImg) {
+            previewImg.addEventListener('load', updateFrame);
+        }
+        if (previewRoomImg) {
+            previewRoomImg.addEventListener('load', updateFrame);
+        }
+        window.addEventListener('resize', updateFrame);
+        // initial sync after layout
+        window.addEventListener('load', updateFrame);
+        requestAnimationFrame(updateFrame);
 
         previewRoomImg.addEventListener('error', function () {
             const fallback = this.dataset.fallback;

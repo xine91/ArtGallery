@@ -1308,6 +1308,94 @@ textarea.form-control {
     letter-spacing: 0.5px;
 }
 
+.frame-picker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.frame-thumb {
+    position: relative;
+    aspect-ratio: 1/1;
+    padding: 0;
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius-small);
+    background-color: var(--bg-color);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color var(--transition), transform var(--transition);
+}
+
+.frame-thumb:hover {
+    transform: translateY(-2px);
+    border-color: var(--secondary-color);
+}
+
+.frame-thumb.active {
+    border-color: var(--primary-color);
+}
+
+.painting-frame {
+    position: absolute;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    /* dimensions and position are set dynamically via JS */
+}
+
+.painting-frame.frame-style-1 {
+    background-image: url('/images/frames/frame1.png');
+}
+
+.painting-frame.frame-style-2 {
+    background-image: url('/images/frames/frame2.png');
+}
+
+.painting-frame.frame-style-3 {
+    background-image: url('/images/frames/frame3.png');
+}
+
+.painting-frame.frame-style-4 {
+    background-image: url('/images/frames/frame4.png');
+}
+
+.position-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.position-row {
+    display: grid;
+    grid-template-columns: 18px 1fr 48px;
+    align-items: center;
+    gap: 10px;
+}
+
+.position-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text-color);
+}
+
+.position-slider {
+    width: 100%;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+.position-value {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-color);
+    text-align: right;
+    opacity: 0.85;
+}
+
 @media (max-width: 992px) {
     .interior-tool {
         grid-template-columns: 1fr;
