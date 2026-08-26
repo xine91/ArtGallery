@@ -326,6 +326,20 @@ a {
     overflow: hidden;
 }
 
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    background-image: url('/images/paintings/sail-vessels.jpg');
+    background-size: cover;
+    /* Shift image slightly right; adjust the percentage as needed */
+    background-position: 10% 70%;
+    background-repeat: no-repeat;
+    filter: blur(18px) brightness(0.6);
+    transform: scale(1.08);
+    z-index: 0;
+}
+
 .hero::before {
     content: '';
     position: absolute;
@@ -336,6 +350,7 @@ a {
     background: radial-gradient(circle, var(--primary-color) 0%, transparent 70%);
     opacity: 0.05;
     animation: pulse 15s ease-in-out infinite;
+    z-index: 1;
 }
 
 @keyframes pulse {
@@ -345,7 +360,7 @@ a {
 
 .hero-content {
     position: relative;
-    z-index: 1;
+    z-index: 2;
     padding: 0 20px;
 }
 
@@ -354,6 +369,7 @@ a {
     font-weight: 700;
     margin-bottom: 20px;
     line-height: 1.2;
+    color: #ffff; 
 }
 
 .hero-subtitle {
@@ -363,6 +379,11 @@ a {
     max-width: 600px;
     margin-left: auto;
     margin-right: auto;
+    /* white outline (stroke) for better readability on background */
+    text-shadow:
+        0 0 2px #fff,
+        0 0 4px #000000,
+        0 0 6px #000;
 }
 
 .hero-buttons {
@@ -404,7 +425,7 @@ a {
 }
 
 .btn-secondary {
-    background: transparent;
+    background: #ffff;
     color: var(--text-color);
     border: 2px solid var(--border-color);
 }
