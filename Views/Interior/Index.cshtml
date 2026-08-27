@@ -9,9 +9,7 @@
         ["living"] = new[] { "36%", "15%" },
         ["bedroom"] = new[] { "36%", "15%" },
         ["bathroom"] = new[] { "44%", "15%" },
-        ["office"] = new[] { "42%", "15%" },
-        ["kitchen"] = new[] { "42%", "18%" },
-        ["hallway"] = new[] { "40%", "18%" }
+        ["office"] = new[] { "42%", "15%" }
     };
 }
 
@@ -45,6 +43,15 @@
                 </div>
 
                 <div class="control-group">
+                    <label class="control-label">@ViewBag.Loc["ChooseStyle"]</label>
+                    <div class="style-tabs" id="style-tabs">
+                        <button type="button" class="style-tab active" data-style="minimalism">@ViewBag.Loc["StyleMinimalism"]</button>
+                        <button type="button" class="style-tab" data-style="organic">@ViewBag.Loc["StyleOrganic"]</button>
+                        <button type="button" class="style-tab" data-style="irish">@ViewBag.Loc["StyleIrish"]</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
                     <label class="control-label">@ViewBag.Loc["ChooseRoom"]</label>
                     <div class="room-picker" id="room-picker">
                         <button type="button" class="room-btn active" data-room="living" style="background-image: url('/interiors/living.png');">
@@ -59,12 +66,18 @@
                         <button type="button" class="room-btn" data-room="office" style="background-image: url('/interiors/office.png');">
                             <span>@ViewBag.Loc["RoomOffice"]</span>
                         </button>
-                        <button type="button" class="room-btn" data-room="kitchen" style="background-image: url('/images/interior/kitchen.svg');">
-                            <span>@ViewBag.Loc["RoomKitchen"]</span>
-                        </button>
-                        <button type="button" class="room-btn" data-room="hallway" style="background-image: url('/images/interior/hallway.svg');">
-                            <span>@ViewBag.Loc["RoomHallway"]</span>
-                        </button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="room-upload">@ViewBag.Loc["UploadRoom"]</label>
+                    <div class="upload-room">
+                        @Html.AntiForgeryToken()
+                        <input type="file" id="room-upload" class="room-upload-input" accept="image/jpeg,image/png,image/webp" />
+                        <label for="room-upload" class="room-upload-btn">@ViewBag.Loc["ChooseFile"]</label>
+                        <span id="room-upload-name" class="room-upload-name"></span>
+                        <p class="upload-hint">@ViewBag.Loc["UploadRoomHint"]</p>
+                        <p id="room-upload-status" class="upload-status"></p>
                     </div>
                 </div>
 
@@ -118,6 +131,7 @@
         const picker = document.getElementById('painting-picker');
         const roomPicker = document.getElementById('room-picker');
         const framePicker = document.getElementById('frame-picker');
+        const styleTabs = document.getElementById('style-tabs');
         const previewImg = document.getElementById('preview-painting');
         const previewRoomImg = document.getElementById('preview-room-img');
         const previewStage = document.getElementById('preview-stage');
@@ -215,6 +229,73 @@
                 // hide frame if no actual selection desired (none)
                 frameEl.style.display = '';
                 requestAnimationFrame(updateFrame);
+            });
+        }
+
+        if (styleTabs) {
+            styleTabs.addEventListener('click', function (e) {
+                const btn = e.target.closest('.style-tab');
+                if (!btn) return;
+                styleTabs.querySelectorAll('.style-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                // Style-based room filtering will be wired here once style images are uploaded.
+            });
+        }
+
+        const roomUploadInput = document.getElementById('room-upload');
+        const roomUploadName = document.getElementById('room-upload-name');
+        const roomUploadStatus = document.getElementById('room-upload-status');
+        const uploadedRoomUrl = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.UploadedRoom as string));
+
+        if (uploadedRoomUrl) {
+            // Use uploaded room as initial preview; also mark no preset room as active
+            previewRoomImg.src = uploadedRoomUrl;
+            previewRoomImg.dataset.fallback = '/images/placeholder.jpg';
+            roomButtons.forEach(b => b.classList.remove('active'));
+            if (roomUploadStatus) {
+                roomUploadStatus.textContent = '\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043e: ' + uploadedRoomUrl.split('/').pop();
+            }
+        }
+
+        if (roomUploadInput) {
+            roomUploadInput.addEventListener('change', function () {
+                const file = roomUploadInput.files && roomUploadInput.files[0];
+                if (!file) return;
+                if (roomUploadName) roomUploadName.textContent = file.name;
+                if (roomUploadStatus) roomUploadStatus.textContent = '\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430...';
+
+                const tokenEl = document.querySelector('input[name="__RequestVerificationToken"]');
+                const token = tokenEl ? tokenEl.value : '';
+
+                const formData = new FormData();
+                formData.append('file', file);
+
+                fetch('@Url.Action("UploadRoom", "Interior")', {
+                    method: 'POST',
+                    headers: token ? { 'RequestVerificationToken': token } : {},
+                    body: formData,
+                    credentials: 'same-origin'
+                })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data && data.ok && data.url) {
+                        previewRoomImg.src = data.url;
+                        previewRoomImg.dataset.fallback = '/images/placeholder.jpg';
+                        roomButtons.forEach(b => b.classList.remove('active'));
+                        if (roomUploadStatus) roomUploadStatus.textContent = '\u0413\u043e\u0442\u043e\u0432\u043e';
+                    } else {
+                        const errCode = data && data.error ? data.error : 'Unknown';
+                        const messages = {
+                            EmptyFile: '\u0424\u0430\u0439\u043b \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u043d',
+                            FileTooLarge: '\u0424\u0430\u0439\u043b \u0441\u043b\u0438\u0448\u043a\u043e\u043c \u0431\u043e\u043b\u044c\u0448\u043e\u0439 (\u043c\u0430\u043a\u0441. 10 \u041c\u0411)',
+                            InvalidFormat: '\u041d\u0435\u0434\u043e\u043f\u0443\u0441\u0442\u0438\u043c\u044b\u0439 \u0444\u043e\u0440\u043c\u0430\u0442 (\u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u044b JPG, PNG, WEBP)'
+                        };
+                        if (roomUploadStatus) roomUploadStatus.textContent = messages[errCode] || ('\u041e\u0448\u0438\u0431\u043a\u0430: ' + errCode);
+                    }
+                })
+                .catch(function () {
+                    if (roomUploadStatus) roomUploadStatus.textContent = '\u041e\u0448\u0438\u0431\u043a\u0430 \u0441\u0435\u0442\u0438';
+                });
             });
         }
 
