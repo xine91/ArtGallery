@@ -144,8 +144,48 @@
 
         const positions = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(paintingPositions));
 
+        // Determine initial style from the active style tab (default minimalism if none)
+        const activeStyleTab = styleTabs ? styleTabs.querySelector('.style-tab.active') : null;
+        let currentStyle = activeStyleTab ? activeStyleTab.dataset.style : 'minimalism';
+
+        // Apply background images for room buttons based on selected style
+        function applyStyle(style) {
+            roomButtons.forEach(function (btn) {
+                const room = btn.getAttribute('data-room');
+                const imgUrl = `/interiors/${style}/${room}.png`;
+                btn.style.backgroundImage = `url('${imgUrl}')`;
+                // If this button is currently active, update the preview room image as well
+                if (btn.classList.contains('active')) {
+                    previewRoomImg.src = imgUrl;
+                }
+            });
+        }
+
+        // Initial application of the default style
+        applyStyle(currentStyle);
+
+        // Click handling for style tabs – switch style and refresh room images
+        if (styleTabs) {
+            styleTabs.addEventListener('click', function (e) {
+                const btn = e.target.closest('.style-tab');
+                if (!btn) return;
+                styleTabs.querySelectorAll('.style-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStyle = btn.dataset.style;
+                applyStyle(currentStyle);
+                // Reset room selection to first button after style change
+                if (roomButtons.length > 0) {
+                    roomButtons.forEach(b => b.classList.remove('active'));
+                    roomButtons[0].classList.add('active');
+                    const firstRoom = roomButtons[0].getAttribute('data-room');
+                    previewRoomImg.src = `/interiors/${currentStyle}/${firstRoom}.png`;
+                }
+            });
+        }
+
+        // Resolve room asset based on the currently selected style
         const resolveRoomAsset = function (room) {
-            return '/interiors/' + room + '.png';
+            return `/interiors/${currentStyle}/${room}.png`;
         };
 
         const updateFrame = function () {
