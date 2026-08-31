@@ -22,13 +22,13 @@
                 <div class="painting-card">
                     <div class="painting-image">
                         <img src="@painting.ImageUrl" alt="@painting.GetTitle(ViewBag.Culture)" onerror="this.src='/images/placeholder.jpg'" />
-                        <div class="painting-overlay">
+                        <div class="painting-overlay">bu
                             <a href="/Portfolio/Details/@painting.Id" class="btn btn-small">@ViewBag.Loc["Details"]</a>
                         </div>
                     </div>
                     <div class="painting-info">
                         <h3 class="painting-title">@painting.GetTitle(ViewBag.Culture)</h3>
-                        <p class="painting-price">@painting.Price.ToString("N0") @ViewBag.Loc["Currency"]</p>
+                        @* <p class="painting-price">@painting.Price.ToString("N0") @ViewBag.Loc["Currency"]</p> *@
                     </div>
                 </div>
             }
