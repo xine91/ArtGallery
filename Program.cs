@@ -9,6 +9,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddSingleton<ILocalizationService, LocalizationService>();
 builder.Services.AddSingleton<IPaintingService, PaintingService>();
+builder.Services.AddTransient<IEmailService, EmailService>();
 builder.Services.AddSession();
 builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
 

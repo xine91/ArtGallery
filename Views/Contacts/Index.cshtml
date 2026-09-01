@@ -9,6 +9,15 @@
     </div>
 </section>
 
+@if (TempData["Success"] != null)
+{
+    <div class="container">
+        <div class="alert alert-success" style="background-color: #d4edda; color: #155724; padding: 1rem; margin-bottom: 1rem; border: 1px solid #c3e6cb; border-radius: 0.25rem; text-align: center;">
+            @TempData["Success"]
+        </div>
+    </div>
+}
+
 <section class="section">
     <div class="container">
         <div class="contacts-content">
@@ -45,7 +54,7 @@
                     </div>
                 </div>
                 
-                <div class="contact-item">
+                @* <div class="contact-item">
                     <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="10"/>
                         <polyline points="12 6 12 12 16 14"/>
@@ -55,7 +64,7 @@
                         <p>@(ViewBag.Culture == "de" ? "Mo-Fr: 10:00 - 19:00" : ViewBag.Culture == "en" ? "Mon-Fri: 10:00 - 19:00" : ViewBag.Culture == "uk" ? "Пн-Пт: 10:00 - 19:00" : "Пн-Пт: 10:00 - 19:00")</p>
                         <p>@(ViewBag.Culture == "de" ? "Sa-So: 11:00 - 17:00" : ViewBag.Culture == "en" ? "Sat-Sun: 11:00 - 17:00" : ViewBag.Culture == "uk" ? "Сб-Нд: 11:00 - 17:00" : "Сб-Вс: 11:00 - 17:00")</p>
                     </div>
-                </div>
+                </div> *@
             </div>
             
             <div class="contact-form-container">

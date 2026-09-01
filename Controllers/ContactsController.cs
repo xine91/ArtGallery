@@ -8,10 +8,12 @@ namespace ArtGallery.Controllers
     public class ContactsController : Controller
     {
         private readonly ILocalizationService _localization;
+        private readonly IEmailService _emailService;
 
-        public ContactsController(ILocalizationService localization)
+        public ContactsController(ILocalizationService localization, IEmailService emailService)
         {
             _localization = localization;
+            _emailService = emailService;
         }
 
         public IActionResult Index()
@@ -23,7 +25,7 @@ namespace ArtGallery.Controllers
         }
 
         [HttpPost]
-        public IActionResult Index(ContactViewModel model)
+        public async Task<IActionResult> Index(ContactViewModel model)
         {
             var culture = GetCurrentCulture();
             ViewBag.Loc = _localization.GetAll(culture);
@@ -31,9 +33,22 @@ namespace ArtGallery.Controllers
 
             if (ModelState.IsValid)
             {
-                // Здесь можно добавить логику отправки email
-                TempData["Success"] = _localization.Get("MessageSent", culture);
-                return RedirectToAction("Index");
+                string messageBody = $"Name: {model.Name}\nEmail: {model.Email}\n\nMessage:\n{model.Message}";
+
+                try 
+                {
+                    await _emailService.SendEmailAsync($"Contact Form: {model.Subject}", messageBody);
+                    TempData["Success"] = _localization.Get("MessageSent", culture);
+                }
+                catch (Exception)
+                {
+                    ModelState.AddModelError("", _localization.Get("EmailError", culture));
+                }
+
+                if (TempData["Success"] != null)
+                {
+                    return RedirectToAction("Index");
+                }
             }
 
             return View(model);
