@@ -42,13 +42,13 @@
                     }
                 </div>
 
-                @if (Model.IsAvailable)
+                @* @if (Model.IsAvailable)
                 {
                     <div class="painting-actions">
                         <button class="btn btn-primary btn-large add-to-cart" data-id="@Model.Id">@ViewBag.Loc["AddToCart"]</button>
                         <a href="/Shop/Details/@Model.Id" class="btn btn-secondary btn-large">@ViewBag.Loc["Buy"]</a>
                     </div>
-                }
+                } *@
             </div>
         </div>
     </div>
