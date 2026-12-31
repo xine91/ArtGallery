@@ -6,7 +6,7 @@ namespace ArtGallery.Services
         {
             ["ru"] = new Dictionary<string, string>
             {
-                ["SiteName"] = "ыы",
+                ["SiteName"] = "Bursa Art",
                 ["Home"] = "Главная",
                 ["Portfolio"] = "Портфолио",
                 ["Shop"] = "Магазин",
@@ -81,7 +81,10 @@ namespace ArtGallery.Services
                 ["Subscribe"] = "Подписаться",
                 ["Rights"] = "Все права защищены",
                 ["MessageSent"] = "Сообщение отправлено!",
-                ["OrderSuccess"] = "Заказ успешно оформлен!"
+                ["OrderSuccess"] = "Заказ успешно оформлен!",
+                ["EmailError"] = "Не удалось отправить сообщение. Попробуйте позже.",
+                ["ErrorTitle"] = "Ошибка",
+                ["UnexpectedError"] = "Произошла непредвиденная ошибка. Попробуйте позже."
             },
             ["en"] = new Dictionary<string, string>
             {
@@ -160,7 +163,10 @@ namespace ArtGallery.Services
                 ["Subscribe"] = "Subscribe",
                 ["Rights"] = "All rights reserved",
                 ["MessageSent"] = "Message sent!",
-                ["OrderSuccess"] = "Order placed successfully!"
+                ["OrderSuccess"] = "Order placed successfully!",
+                ["EmailError"] = "The message could not be sent. Please try again later.",
+                ["ErrorTitle"] = "Error",
+                ["UnexpectedError"] = "An unexpected error occurred. Please try again later."
             },
             ["uk"] = new Dictionary<string, string>
             {
@@ -239,7 +245,10 @@ namespace ArtGallery.Services
                 ["Subscribe"] = "Підписатися",
                 ["Rights"] = "Усі права захищені",
                 ["MessageSent"] = "Повідомлення надіслано!",
-                ["OrderSuccess"] = "Замовлення успішно оформлено!"
+                ["OrderSuccess"] = "Замовлення успішно оформлено!",
+                ["EmailError"] = "Не вдалося надіслати повідомлення. Спробуйте пізніше.",
+                ["ErrorTitle"] = "Помилка",
+                ["UnexpectedError"] = "Сталася непередбачена помилка. Спробуйте пізніше."
             },
             ["de"] = new Dictionary<string, string>
             {
@@ -318,7 +327,10 @@ namespace ArtGallery.Services
                 ["Subscribe"] = "Abonnieren",
                 ["Rights"] = "Alle Rechte vorbehalten",
                 ["MessageSent"] = "Nachricht gesendet!",
-                ["OrderSuccess"] = "Bestellung erfolgreich aufgegeben!"
+                ["OrderSuccess"] = "Bestellung erfolgreich aufgegeben!",
+                ["EmailError"] = "Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
+                ["ErrorTitle"] = "Fehler",
+                ["UnexpectedError"] = "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut."
             }
         };
 

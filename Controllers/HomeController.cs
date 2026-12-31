@@ -25,19 +25,29 @@ namespace ArtGallery.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult SetLanguage(string culture, string returnUrl)
         {
+            if (culture is not ("de" or "en" or "uk"))
+            {
+                culture = "de";
+            }
+
             Response.Cookies.Append(
                 CookieRequestCultureProvider.DefaultCookieName,
                 CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
                 new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1) }
             );
 
-            return LocalRedirect(returnUrl ?? "/");
+            return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl : "/");
         }
 
         public IActionResult Error()
         {
+            var culture = GetCurrentCulture();
+            ViewBag.Loc = _localization.GetAll(culture);
+            ViewBag.Culture = culture;
+            ViewBag.Title = _localization.Get("ErrorTitle", culture);
             return View();
         }
 

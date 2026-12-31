@@ -1370,7 +1370,7 @@ textarea.form-control {
 
 .frame-picker {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 8px;
 }
 
@@ -1407,20 +1407,12 @@ textarea.form-control {
     /* dimensions and position are set dynamically via JS */
 }
 
-.painting-frame.frame-style-1 {
-    background-image: url('/images/frames/frame1.png');
-}
-
 .painting-frame.frame-style-2 {
     background-image: url('/images/frames/frame2.png');
 }
 
 .painting-frame.frame-style-3 {
     background-image: url('/images/frames/frame3.png');
-}
-
-.painting-frame.frame-style-4 {
-    background-image: url('/images/frames/frame4.png');
 }
 
 .position-controls {

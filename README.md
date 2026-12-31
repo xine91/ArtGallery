@@ -58,8 +58,8 @@ dotnet build
 ```
 
 ## Технологии
-- ASP.NET Core 9.0
-- C# / Razor Pages
+- ASP.NET Core 10.0 MVC
+- C# / Razor views
 - CSS3 с переменными
 - JavaScript (ES6+)
 - Локализация на стороне сервера
