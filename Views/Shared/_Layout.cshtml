@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - @ViewBag.Loc["SiteName"]</title>
+    <link rel="icon" type="image/png" href="~/images/icons/favicon.png" />
     <link rel="stylesheet" href="~/css/site.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,12 +20,12 @@
                 <a href="/Portfolio" class="nav-link">@ViewBag.Loc["Portfolio"]</a>
                 <!-- <a href="/Shop" class="nav-link">@ViewBag.Loc["Shop"]</a> -->
                 <a href="/Interior" class="nav-link">@ViewBag.Loc["Interior"]</a>
-                <a href="/About" class="nav-link">@ViewBag.Loc["About"]</a>
-                <a href="/Contacts" class="nav-link">@ViewBag.Loc["Contacts"]</a>
+                <a href="/About" class="nav-link">@ViewBag.Loc["AboutArt"]</a>
+                <!-- <a href="/Contacts" class="nav-link">@ViewBag.Loc["Contacts"]</a> -->
             </nav>
 
             <div class="header-controls">
-                <div class="theme-toggle">
+                @* <div class="theme-toggle">
                     <button id="theme-btn" class="icon-btn" title="Toggle Theme">
                         <svg class="icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="5"/>
@@ -41,7 +42,7 @@
                             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
                         </svg>
                     </button>
-                </div>
+                </div> *@
 
                 <div class="language-selector">
                     <button class="icon-btn lang-btn">

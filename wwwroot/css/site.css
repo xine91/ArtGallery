@@ -856,7 +856,39 @@ a {
     color: var(--text-muted);
     font-size: 1.1rem;
     line-height: 1.8;
+    margin-bottom: 28px;
+}
+
+.about-contact-info {
+    display: grid;
+    gap: 20px;
+    padding: 24px;
     margin-bottom: 40px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+}
+
+.about-contact-info .contact-item {
+    gap: 16px;
+    margin-bottom: 0;
+}
+
+.about-contact-info .contact-item h3 {
+    margin-bottom: 4px;
+}
+
+.about-contact-info .contact-item p {
+    overflow-wrap: anywhere;
+}
+
+.about-contact-info a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.about-contact-info a:hover {
+    color: var(--primary-color);
 }
 
 .about-stats {
